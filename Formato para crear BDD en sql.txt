@@ -1,0 +1,291 @@
+# Configuración de MySQL para el Backend Relacional
+
+## Comandos para MySQL Workbench
+
+### 1. Crear la Base de Datos
+
+CREATE DATABASE epn_bdd;
+
+USE epn_bdd;
+
+---
+
+### 2. Crear Tabla de Usuarios
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+---
+
+### 3. Crear Tabla de Estudiantes
+
+CREATE TABLE estudiantes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cedula VARCHAR(10) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    telefono VARCHAR(15),
+    direccion TEXT,
+    carrera VARCHAR(100),
+    semestre INT,
+    usuario_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+---
+
+### 4. Crear Tabla de Cursos
+
+CREATE TABLE cursos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    codigo VARCHAR(20) NOT NULL UNIQUE,
+    creditos INT NOT NULL,
+    descripcion TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+---
+
+### 5. Crear Tabla de Matrículas (Relación Muchos a Muchos)
+
+CREATE TABLE matriculas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    estudiante_id INT NOT NULL,
+    curso_id INT NOT NULL,
+    fecha_matricula DATE NOT NULL,
+    estado ENUM('activo', 'finalizado', 'cancelado') DEFAULT 'activo',
+    nota_final DECIMAL(5,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (estudiante_id) REFERENCES estudiantes(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    UNIQUE KEY unique_matricula (estudiante_id, curso_id)
+);
+
+---
+
+### 6. Crear Tabla de Calificaciones (Relación con Matrícula)
+
+CREATE TABLE calificaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    matricula_id INT NOT NULL,
+    tipo_evaluacion VARCHAR(50) NOT NULL,
+    nota DECIMAL(5,2) NOT NULL,
+    peso DECIMAL(5,2) NOT NULL,
+    fecha_evaluacion DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (matricula_id) REFERENCES matriculas(id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+---
+
+### 7. Insertar Datos de Prueba - Usuarios
+
+INSERT INTO usuarios (nombre, email, password) VALUES
+('Admin', 'admin@epn.edu.ec', '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mr/.cZx0Vr2gZ5Z5Z5Z5Z5Z5Z5Z5Z5'),
+('Juan Perez', 'juan@epn.edu.ec', '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mr/.cZx0Vr2gZ5Z5Z5Z5Z5Z5Z5Z5Z5'),
+('Maria Lopez', 'maria@epn.edu.ec', '$2a$10$N9qo8uLOickgx2ZMRZoMy.Mr/.cZx0Vr2gZ5Z5Z5Z5Z5Z5Z5Z5Z5');
+
+---
+
+### 8. Insertar Datos de Prueba - Estudiantes (con relación a usuarios)
+
+INSERT INTO estudiantes (cedula, nombre, apellido, email, telefono, direccion, carrera, semestre, usuario_id) VALUES
+('1234567890', 'Carlos', 'Gomez', 'carlos.gomez@epn.edu.ec', '0987654321', 'Quito, Ecuador', 'Ingeniería en Sistemas', 5, 2),
+('0987654321', 'Ana', 'Martinez', 'ana.martinez@epn.edu.ec', '0976543210', 'Quito, Ecuador', 'Ingeniería Civil', 3, 3),
+('1122334455', 'Luis', 'Fernandez', 'luis.fernandez@epn.edu.ec', '0965432109', 'Quito, Ecuador', 'Ingeniería Electrónica', 7, NULL),
+('5544332211', 'Elena', 'Ramirez', 'elena.ramirez@epn.edu.ec', '0954321098', 'Quito, Ecuador', 'Ingeniería Mecánica', 2, NULL);
+
+---
+
+### 9. Insertar Datos de Prueba - Cursos
+
+INSERT INTO cursos (nombre, codigo, creditos, descripcion) VALUES
+('Programación I', 'PROG101', 4, 'Fundamentos de programación con Java'),
+('Bases de Datos', 'BD102', 4, 'Diseño y administración de bases de datos'),
+('Redes de Computadoras', 'RED103', 3, 'Fundamentos de redes y comunicaciones'),
+('Sistemas Operativos', 'SO104', 4, 'Conceptos de sistemas operativos');
+
+---
+
+### 10. Insertar Datos de Prueba - Matrículas
+
+INSERT INTO matriculas (estudiante_id, curso_id, fecha_matricula, estado) VALUES
+(1, 1, '2026-01-15', 'activo'),
+(1, 2, '2026-01-15', 'activo'),
+(2, 1, '2026-01-16', 'activo'),
+(2, 3, '2026-01-16', 'activo'),
+(3, 2, '2026-01-17', 'activo'),
+(4, 4, '2026-01-18', 'activo');
+
+---
+
+### 11. Insertar Datos de Prueba - Calificaciones
+
+INSERT INTO calificaciones (matricula_id, tipo_evaluacion, nota, peso, fecha_evaluacion) VALUES
+(1, 'Examen Parcial', 8.5, 0.30, '2026-02-15'),
+(1, 'Examen Final', 9.0, 0.40, '2026-03-15'),
+(2, 'Examen Parcial', 7.5, 0.30, '2026-02-16'),
+(3, 'Examen Parcial', 9.5, 0.30, '2026-02-15'),
+(4, 'Examen Parcial', 6.5, 0.30, '2026-02-17'),
+(5, 'Examen Parcial', 8.0, 0.30, '2026-02-16');
+
+---
+
+### 12. Consultas con Relaciones (JOINs)
+
+-- Ver estudiantes con su usuario asociado
+SELECT e.nombre, e.apellido, e.email, u.nombre AS usuario_nombre
+FROM estudiantes e
+LEFT JOIN usuarios u ON e.usuario_id = u.id;
+
+-- Ver estudiantes con sus cursos matriculados
+SELECT e.nombre AS estudiante, e.apellido, c.nombre AS curso, m.estado
+FROM estudiantes e
+JOIN matriculas m ON e.id = m.estudiante_id
+JOIN cursos c ON m.curso_id = c.id;
+
+-- Ver calificaciones de estudiantes
+SELECT e.nombre, e.apellido, c.nombre AS curso, 
+       cal.tipo_evaluacion, cal.nota, cal.peso,
+       (cal.nota * cal.peso) AS nota_ponderada
+FROM estudiantes e
+JOIN matriculas m ON e.id = m.estudiante_id
+JOIN cursos c ON m.curso_id = c.id
+JOIN calificaciones cal ON m.id = cal.matricula_id;
+
+-- Calcular promedio de notas por estudiante
+SELECT e.nombre, e.apellido, 
+       AVG(cal.nota) AS promedio_general,
+       COUNT(DISTINCT m.curso_id) AS total_cursos
+FROM estudiantes e
+JOIN matriculas m ON e.id = m.estudiante_id
+JOIN calificaciones cal ON m.id = cal.matricula_id
+GROUP BY e.id;
+
+-- Ver cursos más populares
+SELECT c.nombre AS curso, COUNT(m.id) AS total_matriculados
+FROM cursos c
+JOIN matriculas m ON c.id = m.curso_id
+GROUP BY c.id
+ORDER BY total_matriculados DESC;
+
+---
+
+### 13. Consultas con Subconsultas
+
+-- Estudiantes que están en cursos con más de 2 estudiantes
+SELECT e.nombre, e.apellido, c.nombre AS curso
+FROM estudiantes e
+JOIN matriculas m ON e.id = m.estudiante_id
+JOIN cursos c ON m.curso_id = c.id
+WHERE c.id IN (
+    SELECT curso_id 
+    FROM matriculas 
+    GROUP BY curso_id 
+    HAVING COUNT(*) > 1
+);
+
+-- Estudiantes sin usuario asociado
+SELECT * FROM estudiantes WHERE usuario_id IS NULL;
+
+---
+
+### 14. Procedimientos Almacenados (Opcional)
+
+-- Obtener información completa de un estudiante
+DELIMITER //
+CREATE PROCEDURE obtener_info_estudiante(IN estudiante_id INT)
+BEGIN
+    SELECT e.*, u.nombre AS usuario_nombre, u.email AS usuario_email
+    FROM estudiantes e
+    LEFT JOIN usuarios u ON e.usuario_id = u.id
+    WHERE e.id = estudiante_id;
+END //
+DELIMITER ;
+
+-- Llamar al procedimiento
+CALL obtener_info_estudiante(1);
+
+---
+
+### 15. Vistas (Opcional)
+
+-- Vista de estudiantes con sus cursos
+CREATE VIEW vista_estudiantes_cursos AS
+SELECT e.id AS estudiante_id, e.nombre AS estudiante_nombre, 
+       e.apellido AS estudiante_apellido, c.nombre AS curso_nombre,
+       m.estado AS estado_matricula, m.fecha_matricula
+FROM estudiantes e
+JOIN matriculas m ON e.id = m.estudiante_id
+JOIN cursos c ON m.curso_id = c.id;
+
+-- Consultar la vista
+SELECT * FROM vista_estudiantes_cursos;
+
+---
+
+### 16. Triggers (Opcional)
+
+-- Trigger para actualizar fecha de matrícula
+DELIMITER //
+CREATE TRIGGER actualizar_fecha_matricula
+BEFORE UPDATE ON matriculas
+FOR EACH ROW
+BEGIN
+    SET NEW.updated_at = CURRENT_TIMESTAMP;
+END //
+DELIMITER ;
+
+---
+
+### 17. Eliminar Tablas (Si es necesario)
+
+DROP TABLE IF EXISTS calificaciones;
+DROP TABLE IF EXISTS matriculas;
+DROP TABLE IF EXISTS cursos;
+DROP TABLE IF EXISTS estudiantes;
+DROP TABLE IF EXISTS usuarios;
+
+---
+
+### 18. Eliminar Base de Datos (Si es necesario)
+
+DROP DATABASE epn_bdd;
+
+---
+
+## Tipos de Relaciones Implementadas
+
+1. **Uno a Muchos (1:N)**: 
+   - Un usuario puede tener varios estudiantes
+   - Un curso puede tener varias matrículas
+
+2. **Muchos a Muchos (N:N)**: 
+   - Estudiantes y cursos a través de la tabla matriculas
+
+3. **Uno a Uno (1:1)**: 
+   - Un estudiante tiene un usuario (opcional con ON DELETE SET NULL)
+
+---
+
+## Notas Importantes
+
+- Las claves foráneas (FOREIGN KEY) mantienen la integridad referencial
+- ON DELETE CASCADE: elimina registros relacionados automáticamente
+- ON DELETE SET NULL: pone NULL en la clave foránea si se elimina el padre
+- ON UPDATE CASCADE: actualiza automáticamente las claves foráneas
+- Las contraseñas deben encriptarse con bcrypt antes de insertar
+- Asegúrate que MySQL esté corriendo antes de ejecutar estos comandos

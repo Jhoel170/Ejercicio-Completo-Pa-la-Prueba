@@ -47,3 +47,63 @@ MatriculaSchema.index({ EstudianteId: 1, MateriaId: 1 }, { unique: true });
 
 module.exports = mongoose.model('Matricula', MatriculaSchema);
 
+# Comandos de Instalación y Configuración
+
+## Backend con Mongoose
+
+### Comandos de Instalación
+
+npm init -y
+
+npm install express mongoose bcryptjs jsonwebtoken cors nodemon
+
+### Comandos para iniciar
+
+npm run nodemon
+
+---
+
+## Backend Relacional con Sequelize
+
+### Comandos de Instalación
+
+npm init -y
+
+npm install express sequelize mysql2 bcryptjs jsonwebtoken cors dotenv nodemon
+
+### Archivo .env
+
+PORT=8000
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=epn_bdd
+DB_USER=root
+DB_PASS=root
+DB_DIALECT=mysql
+JWT_SECRET=mi_clave_secreta
+
+### Comandos para iniciar
+
+npm run nodemon
+
+---
+
+## Frontend con React
+
+### Comandos de Instalación
+
+npm create vite@latest frontend -- --template react
+
+cd frontend
+
+npm install
+
+npm install axios react-router-dom
+
+### Archivo .env
+
+VITE_URL_BASE=http://localhost:8001
+
+### Comandos para iniciar
+
+npm run dev

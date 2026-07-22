@@ -1,0 +1,49 @@
+const mongoose = require('mongoose');
+
+const MateriaSchema = new mongoose.Schema({
+    nombre: {
+        type: String,
+        required: [true, 'Nombre de materia es obligatorio'],
+        trim: true
+    }
+}, {
+    timestamps: true,
+    versionKey: false,
+    toJSON: {
+        virtuals: true,
+        transform: (doc, ret) => {
+            ret.id = ret._id.toString();
+            delete ret._id;
+        }
+    }
+});
+
+module.exports = mongoose.model('Materia', MateriaSchema);
+
+const mongoose = require('mongoose');
+
+const MatriculaSchema = new mongoose.Schema({
+    EstudianteId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Estudiante',
+        required: [true, 'El estudiante es obligatorio']
+    },
+    MateriaId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Materia',
+        required: [true, 'La materia es obligatoria']
+    },
+    fechaMatricula: {
+        type: Date,
+        default: Date.now
+    }
+}, {
+    timestamps: false,
+    versionKey: false
+});
+
+// Un estudiante solo puede matricularse una vez en la misma materia.
+MatriculaSchema.index({ EstudianteId: 1, MateriaId: 1 }, { unique: true });
+
+module.exports = mongoose.model('Matricula', MatriculaSchema);
+
